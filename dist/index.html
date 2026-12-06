@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shop Agraj Food’s Nepali snacks, from dalmoth and piro bhujiya to roasted chana, peanuts, and family packs.">
+  <meta name="theme-color" content="#6d1725">
+  <title>Agraj Food | Nepali Snacks, Dalmoth & Roasted Nuts</title>
+  <link rel="icon" type="image/jpeg" href="./agraj-foods-logo.jpg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./shop.mjs?v=bulk-packs"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.8a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.6-1.6a5.1 5.1 0 1 0-7.2 7.2L12 21l8.8-8a5.1 5.1 0 0 0 0-7.2Z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 7h14l1.5 14h-17L5 7Z"/><path d="M9 10V6a3 3 0 1 1 6 0v4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2" fill="#fff9f1"/><circle cx="18" cy="18" r="2" fill="#fff9f1"/></symbol>
+    <symbol id="i-pack" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10M7 5l10 5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/></symbol>
+  </svg>
+  <a class="skip" href="#catalog">Skip to products</a>
+  <div class="announcement">Nepali snacks, available to order through Daraz</div>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#home" aria-label="Agraj Food home"><img src="./agraj-foods-logo.jpg" width="727" height="801" alt=""><span>Agraj<span class="brand-food"> Food</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#catalog" data-shop="all">Shop</a>
+        <a href="#categories">Categories</a>
+        <a href="#catalog" data-shop="combos">Combo Packs</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="header-tools">
+        <button class="icon-button" data-action="search" aria-label="Search snacks"><svg class="icon"><use href="#i-search"/></svg></button>
+        <button class="icon-button" data-action="wishlist" aria-label="Open wishlist"><svg class="icon"><use href="#i-heart"/></svg><span class="counter" id="wishlist-count" hidden>0</span></button>
+        <button class="bag-button" data-action="cart" aria-label="Open your bag"><svg class="icon"><use href="#i-bag"/></svg><span>Bag</span><b id="bag-count">0</b></button>
+      </div>
+    </div>
+  </header>
+  <main id="home">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><svg class="icon"><use href="#i-sun"/></svg><span>THE NEPALI SNACK SHOP</span></p>
+        <h1 id="hero-title">Authentic Nepali snacks, <em>made for every moment.</em></h1>
+        <p class="hero-description">Spicy bhujiya, crunchy dalmoth, roasted peanuts and more from Agraj Food.</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="#catalog" data-shop="all">Shop snacks</a>
+          <a class="button button-ghost" href="#catalog" data-shop="combos">Explore combo packs</a>
+        </div>
+      </div>
+      <div class="hero-photo"><img src="./snack-hero.jpg" alt="Illustrative spread of Nepali dalmoth and roasted snacks in brass bowls" fetchpriority="high" width="1536" height="1024"></div>
+    </section>
+    <div class="benefits wrap" aria-label="Shop highlights">
+      <div><svg class="icon"><use href="#i-sun"/></svg><span>Traditional Nepali snacks</span></div>
+      <div><svg class="icon"><use href="#i-pack"/></svg><span>Snack and family sizes</span></div>
+      <div><svg class="icon"><use href="#i-truck"/></svg><span>Checkout through Daraz</span></div>
+    </div>
+    <section class="shop wrap" id="categories" aria-labelledby="shop-title">
+      <div class="section-title" id="catalog">
+        <div><p class="eyebrow">THE AGRAJ FOOD CATALOG</p><h2 id="shop-title">Find your next favorite</h2></div>
+        <p>From a small tea-time snack to a pack for the whole family.</p>
+      </div>
+      <div id="categories-list" class="categories" aria-label="Product categories"></div>
+      <div class="filters">
+        <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="search" type="search" aria-label="Search the catalog" placeholder="Search snacks and pack sizes"></label>
+        <div class="filter-options">
+          <label class="check"><input id="in-stock" type="checkbox"> In stock only</label>
+          <label class="select"><span class="sr-only">Maximum price</span><select id="price"><option value="">Any price</option><option value="200">Up to Rs. 200</option><option value="400">Up to Rs. 400</option><option value="700">Up to Rs. 700</option></select></label>
+          <label class="select"><span class="sr-only">Sort products</span><select id="sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
+        </div>
+      </div>
+      <p class="result-count" id="result-count" aria-live="polite"></p>
+      <div id="products" class="products"></div>
+      <div class="more-wrap" id="more-wrap"><button class="button button-outline" data-action="more">Show more products</button></div>
+      <noscript><p>Enable JavaScript to explore the Agraj Food catalog.</p></noscript>
+    </section>
+    <section class="story wrap" id="about" aria-labelledby="about-title">
+      <div class="story-body"><p class="eyebrow">ABOUT AGRAJ FOOD</p><h2 id="about-title">A little more crunch at tea time.</h2><p>Agraj Food brings together familiar Nepali snacks, from dalmoth mixes to spicy bhujiya and roasted chana. Choose a small pack for yourself or a larger one to pass around.</p><a class="button button-gold" href="#catalog" data-shop="family">Browse family sizes</a></div>
+      <div class="story-detail"><h3>Shopping with Agraj Food</h3>
+        <details><summary>Where do I place an order?</summary><p>Follow the Daraz link for each item. Daraz handles checkout and payment.</p></details>
+        <details><summary>How do I check delivery and returns?</summary><p>Confirm delivery coverage, charges, and return conditions on the Daraz listing and during checkout.</p></details>
+        <details><summary>Where can I ask about ingredients?</summary><p>Check the product label and contact the seller through the Daraz listing for current ingredients and allergen information.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer id="contact">
+    <div class="wrap footer-inner">
+      <div><a class="brand" href="#home"><img src="./agraj-foods-logo.jpg" width="727" height="801" alt=""><span>Agraj<span class="brand-food"> Food</span></span></a><p>Dalmoth, roasted nuts and other favorites from Nepal.</p></div>
+      <div class="footer-links"><a href="#catalog" data-shop="all">Shop all snacks</a><a href="#catalog" data-shop="combos">Combo packs</a><a href="#catalog" data-shop="bulk">Bulk packs</a><a href="#about">Delivery and support</a><a href="https://www.daraz.com.np/products/i155901442.html" target="_blank" rel="noopener noreferrer">Contact seller on Daraz</a></div>
+    </div>
+    <div class="wrap copyright">© 2026 Agraj Food</div>
+  </footer>
+  <dialog id="panel" aria-labelledby="panel-title"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
