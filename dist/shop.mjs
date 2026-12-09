@@ -22,6 +22,8 @@ const escape = value => String(value).replace(/[&<>"']/g, letter => ({'&':'&amp;
 const money = amount => 'Rs. ' + new Intl.NumberFormat('en-NP').format(amount);
 const daraz = item => 'https://www.daraz.com.np/products/i' + item.id + '.html';
 const panel = $('#panel');
+const catalogSearch = $('#search');
+const pageParams = new URLSearchParams(location.search);
 const maxQuantity = 99;
 let shown = 12;
 let category = 'all';
@@ -118,6 +120,14 @@ function changeCategory(next, clear = false) {
     chip.setAttribute('aria-pressed', String(chip.dataset.category === category));
   }
   renderProducts();
+}
+function focusCatalogSearch() {
+  if (!catalogSearch) {
+    location.assign('./?focus=search');
+    return;
+  }
+  $('#catalog').scrollIntoView();
+  catalogSearch.focus({preventScroll:true});
 }
 function renderCounts() {
   $('#bag-count').textContent = Object.values(bag).reduce((sum, count) => sum + count, 0);
@@ -266,8 +276,7 @@ document.addEventListener('click', async event => {
   const item = byId.get(id);
   switch (action) {
     case 'search':
-      $('#catalog').scrollIntoView();
-      $('#search').focus({preventScroll:true});
+      focusCatalogSearch();
       break;
     case 'category': changeCategory(button.dataset.category); break;
     case 'reset': changeCategory('all', true); $('#search').focus(); break;
@@ -283,7 +292,11 @@ document.addEventListener('click', async event => {
       if (mode === 'zoom') showDetail(detail);
       else panel.close();
       break;
-    case 'browse': panel.close(); $('#catalog').scrollIntoView(); break;
+    case 'browse':
+      panel.close();
+      if (catalogSearch) $('#catalog').scrollIntoView();
+      else location.assign('./#catalog');
+      break;
     case 'photo': photoIndex = Number(index); showDetail(detail, true); break;
     case 'zoom':
       showPanel('zoom', 'Product photo', image(detail, photoIndex, detail.name, 'class="zoomed"'));
@@ -300,8 +313,7 @@ document.addEventListener('click', async event => {
     case 'favorite': if (item) updateWishlist(item); break;
     case 'wishlist': showWishlist(); break;
     case 'share': {
-      const url = new URL(location.href);
-      url.hash = '';
+      const url = new URL('./', location.href);
       url.searchParams.set('product', item.id);
       try {
         if (navigator.share) await navigator.share({title:item.name, url:url.href});
@@ -320,11 +332,16 @@ document.addEventListener('click', async event => {
     }
   }
 });
-for (const control of ['#search', '#price', '#sort', '#in-stock']) {
-  $(control).addEventListener(control === '#search' ? 'input' : 'change', () => { shown = 12; renderProducts(); });
+if (catalogSearch) {
+  const requestedCategory = pageParams.get('category');
+  if (Object.hasOwn(categories, requestedCategory)) category = requestedCategory;
+  for (const control of ['#search', '#price', '#sort', '#in-stock']) {
+    $(control).addEventListener(control === '#search' ? 'input' : 'change', () => { shown = 12; renderProducts(); });
+  }
+  renderCategories();
+  renderProducts();
+  if (pageParams.get('focus') === 'search') focusCatalogSearch();
+  const sharedItem = byId.get(pageParams.get('product'));
+  if (sharedItem) showDetail(sharedItem);
 }
-renderCategories();
-renderProducts();
 renderCounts();
-const sharedItem = byId.get(new URLSearchParams(location.search).get('product'));
-if (sharedItem) showDetail(sharedItem);
