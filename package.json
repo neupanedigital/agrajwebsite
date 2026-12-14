@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env.local scripts/preview.mjs",
+    "setup:orders": "node --env-file-if-exists=.env.local scripts/setup-orders.mjs"
+  },
+  "dependencies": {
+    "google-auth-library": "10.9.1",
+    "nodemailer": "8.0.11"
+  }
+}

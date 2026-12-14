@@ -4,11 +4,11 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:96px}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
-button,input,select{font:inherit}
+button,input,select,textarea{font:inherit}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #97722f;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #97722f;outline-offset:3px}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0}
 .symbols{position:absolute;width:0;height:0;overflow:hidden}
@@ -165,8 +165,24 @@ dialog.drawer{margin:0 0 0 auto;width:min(100vw,480px);height:100dvh;max-width:1
 .bag-summary p{color:var(--muted);font-size:.875rem;margin:8px 0 13px}
 .bag-total{display:flex;justify-content:space-between;font-weight:800}
 .bag-summary>.button{width:100%}
+.bag-summary>.button+.button{margin-top:8px}
 .checkout-link{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.checkout-link span{color:var(--muted);font-size:.875rem}
+.order-items{list-style:none;padding:0;margin:0 0 12px}
+.order-items li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.order-items strong{white-space:nowrap}
+.order-form{display:grid;gap:12px}
+.order-form label{display:grid;gap:4px;font-weight:700}
+.order-form label[hidden]{display:none}
+.order-form input,.order-form textarea{width:100%;padding:8px 10px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:8px}
+.order-form textarea{resize:vertical}
+.order-actions{display:flex;flex-wrap:wrap;gap:8px}
+.order-status{margin:0;color:var(--wine)}
+.order-status:empty{position:absolute}
+.order-confirmation{display:grid;justify-items:start;gap:14px}
+.order-confirmation .order-items,.order-confirmation .bag-total{width:100%;margin:0}
+.order-confirmation p{margin:0;color:var(--muted)}
+.order-reference{display:grid;gap:3px;width:100%;border-radius:8px;background:var(--soft);padding:12px;overflow-wrap:anywhere}
+.order-reference span{font-size:.875rem;color:var(--muted)}
 .zoomed{display:block;margin:auto;max-width:100%;max-height:65vh}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:8;background:var(--wine-dark);color:white;border-radius:10px;padding:10px 16px;text-align:center;max-width:90vw}
 @media(max-width:1050px){.wrap{width:calc(100% - 64px)}.hero-copy{padding-inline:40px}}

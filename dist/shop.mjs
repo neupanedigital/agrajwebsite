@@ -33,6 +33,7 @@ let photoIndex = 0;
 let quantity = 1;
 let toastTimer;
 let lastControl;
+let sendingOrder = false;
 
 function readStorage(key, fallback) {
   try { return JSON.parse(localStorage.getItem('agraj-' + key)) ?? fallback; }
@@ -65,8 +66,10 @@ const image = (item, index = 0, alt = item.name, options = '') => item.images[in
   : '<span class="placeholder">Photo unavailable</span>';
 const stock = item => '<span class="stock' + (item.available ? '' : ' sold') + '">' + (item.available ? 'In stock' : 'Sold out') + '</span>';
 const wishButton = item => '<button class="icon-button favorite" data-action="favorite" data-id="' + item.id + '" aria-label="Save ' + escape(item.name) + ' to wishlist" aria-pressed="' + wishlist.has(item.id) + '">' + icon('heart') + '</button>';
-const buyNow = item => '<a class="button button-wine" href="' + daraz(item) +
-  '" target="_blank" rel="noopener noreferrer" aria-label="Buy Now: ' + escape(item.name) + ' on Daraz (opens in a new tab)">Buy Now</a>';
+const buyNow = item => '<button class="button button-wine" data-action="buy-now" data-id="' + item.id +
+  '" aria-label="Buy Now: ' + escape(item.name) + '">Buy Now</button>';
+const darazLink = (item, label) => '<a class="button button-outline" href="' + daraz(item) +
+  '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
 
 function renderCategories() {
   $('#categories-list').innerHTML = Object.entries(categories).map(([id, label]) =>
@@ -192,7 +195,7 @@ function showDetail(item, preserveFocus = false) {
     : '<div class="gallery-main"><span class="placeholder">Photo unavailable</span></div>';
   const actions = item.available ? '<div class="detail-controls">' + stepper(quantity) +
     '<button class="button button-outline" data-action="detail-add" data-id="' + item.id + '">Add to bag</button>' + wishButton(item) +
-    '</div><div class="checkout-link">' + buyNow(item) + '<span>Complete your purchase on Daraz.</span></div>' : '';
+    '</div><div class="checkout-link">' + buyNow(item) + darazLink(item, 'Buy on Daraz') + '</div>' : '';
   const related = list.filter(other => other.id !== item.id && other.category === item.category && other.available).slice(0, 3);
   showPanel('detail', 'Product details', '<div class="detail-layout"><div>' + gallery + '</div><div class="detail-copy">' +
     '<p class="card-meta"><span>' + escape(item.weight) + '</span>' + stock(item) + '</p><h3>' + escape(item.name) + '</h3><span class="price">' +
@@ -211,8 +214,7 @@ function cartRows(checkout) {
     const item = byId.get(id);
     return '<div class="line-item">' + image(item, 0, '', 'class="line-photo"') +
       '<div><strong>' + escape(item.name) + '</strong><small>' + escape(item.weight) + '</small>' +
-      (checkout ? '<small>Desired quantity: ' + count + '</small><a class="button button-outline" href="' + daraz(item) +
-        '" target="_blank" rel="noopener noreferrer">Open on Daraz</a>' : stepper(count, id) +
+      (checkout ? '<small>Desired quantity: ' + count + '</small>' + darazLink(item, 'Open on Daraz') : stepper(count, id) +
         ' <button class="text-button remove" data-action="remove" data-id="' + id + '">Remove</button>') +
       '</div><span class="price">' + money(item.price * count) + '</span></div>';
   }).join('');
@@ -222,11 +224,101 @@ function showCart(checkout = false, preserveFocus = false) {
   const subtotal = Object.entries(bag).reduce((sum, [id, count]) => sum + byId.get(id).price * count, 0);
   const summary = '<div class="bag-summary"><div class="bag-total"><span>Estimated subtotal</span><span>' + money(subtotal) +
     '</span></div><p>' + (checkout ? 'Open each listing and set the quantity in your Daraz cart. Daraz confirms the final price, availability, payment options, and shipping.' :
-      'Delivery charges and the final total are confirmed on Daraz.') + '</p>' +
+      'Agraj Foods confirms the final total and delivery charges for direct orders.') + '</p>' +
     (checkout ? '<button class="button button-outline" data-action="cart">Back to bag</button>' :
-      '<button class="button button-wine" data-action="checkout">Continue to Daraz</button>') + '</div>';
+      '<button class="button button-wine" data-action="order-bag">Place order</button>' +
+      '<button class="button button-outline" data-action="checkout">Continue to Daraz</button>') + '</div>';
   showPanel(checkout ? 'checkout' : 'cart', checkout ? 'Checkout on Daraz' : 'Your bag',
     rows ? rows + summary : emptyPanel('Your bag is empty.'), true, preserveFocus);
+}
+function orderSummary(products, subtotal) {
+  const rows = products.map(item => '<li><span>' + escape(item.quantity) + ' × ' + escape(item.name) +
+    '</span><strong>' + money(item.lineTotal) + '</strong></li>').join('');
+  return '<ul class="order-items" aria-label="Order items">' + rows + '</ul>' +
+    '<div class="bag-total"><span>Estimated subtotal</span><span>' + money(subtotal) + '</span></div>';
+}
+function showOrder(entries, fromBag = false) {
+  const items = entries.map(([id, quantity]) => ({ id, quantity }));
+  const products = items.map(({ id, quantity }) => {
+    const { name, price } = byId.get(id);
+    return { name, quantity, lineTotal: price * quantity };
+  });
+  const subtotal = products.reduce((sum, item) => sum + item.lineTotal, 0);
+  const alternate = fromBag ? '<button type="button" class="button button-outline" data-action="checkout">Continue to Daraz</button>' :
+    darazLink(byId.get(entries[0][0]), 'Buy on Daraz');
+  showPanel('order', 'Place an order', `
+    ${orderSummary(products, subtotal)}
+    <p>Agraj Foods will contact you to confirm availability, delivery charges, and payment.</p>
+    <form class="order-form" method="post" action="/api/orders">
+      <label>Full name<input name="name" autocomplete="name" maxlength="100" required></label>
+      <label>Phone number<input type="tel" name="phone" autocomplete="tel" maxlength="32" required></label>
+      <label>Email for order confirmation<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+      <label>Delivery address<textarea name="address" autocomplete="street-address" rows="2" maxlength="500" required></textarea></label>
+      <label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="order-actions">
+        <button type="submit" class="button button-wine">Send order request</button>
+        ${alternate}
+      </div>
+      <p class="order-status" role="status"></p>
+    </form>`, true);
+  const form = panel.querySelector('.order-form');
+  const reference = crypto.randomUUID();
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!sendingOrder) void submitOrder(form, items, fromBag, reference);
+  });
+}
+function showOrderConfirmation({ id, products, subtotal, customerEmailSent }) {
+  const summary = Array.isArray(products) && Number.isFinite(subtotal) ? orderSummary(products, subtotal) : '';
+  const emailStatus = customerEmailSent ? 'We sent a confirmation email to the address you entered.' :
+    'Your request is saved. Keep this reference in case the confirmation email does not arrive.';
+  showPanel('order-sent', 'Order request received', `
+    <section class="order-confirmation">
+      <div class="order-reference"><span>Order reference</span><strong>${escape(id)}</strong></div>
+      ${summary}
+      <p>${emailStatus} Agraj Foods will contact you to confirm availability, delivery charges, and payment.</p>
+      <button class="button button-wine" data-action="browse">Continue shopping</button>
+    </section>`, true);
+  const heading = panel.querySelector('#panel-title');
+  heading.tabIndex = -1;
+  panel.scrollTop = 0;
+  heading.focus();
+}
+async function submitOrder(form, items, fromBag, reference) {
+  const status = form.querySelector('.order-status');
+  const submit = form.querySelector('[type="submit"]');
+  const controls = [...form.elements];
+  const close = panel.querySelector('[data-action="close"]');
+  const customer = Object.fromEntries(new FormData(form));
+  sendingOrder = true;
+  for (const control of [...controls, close]) control.disabled = true;
+  status.textContent = 'Sending your order request…';
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...customer, items, reference }),
+    });
+    const result = response.headers.get('content-type')?.includes('application/json') ? await response.json() : null;
+    if (!response.ok || typeof result?.id !== 'string') {
+      status.textContent = result?.error || 'Direct ordering is currently unavailable. You can still order on Daraz or call 9851099988.';
+      return;
+    }
+    if (fromBag) {
+      for (const { id, quantity: count } of items) {
+        if (bag[id] === count) delete bag[id];
+      }
+      saveStorage('bag', bag);
+      renderCounts();
+    }
+    showOrderConfirmation(result);
+  } catch {
+    status.textContent = 'We could not confirm your order. Try again or call 9851099988 and quote reference ' + reference + '.';
+  } finally {
+    sendingOrder = false;
+    for (const control of [...controls, close]) control.disabled = false;
+    if (form.isConnected) submit.focus({ preventScroll: true });
+  }
 }
 function showWishlist(preserveFocus = false) {
   const rows = [...wishlist].map(id => {
@@ -259,9 +351,12 @@ document.addEventListener('error', event => {
   img.replaceWith(fallback);
 }, true);
 panel.addEventListener('click', event => {
-  if (event.target !== panel) return;
+  if (event.target !== panel || sendingOrder) return;
   const box = panel.getBoundingClientRect();
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) panel.close();
+});
+panel.addEventListener('cancel', event => {
+  if (sendingOrder) event.preventDefault();
 });
 panel.addEventListener('close', () => {
   mode = '';
@@ -271,7 +366,7 @@ document.addEventListener('click', async event => {
   const shopLink = event.target.closest('[data-shop]');
   if (shopLink) changeCategory(shopLink.dataset.shop, true);
   const button = event.target.closest('[data-action]');
-  if (!button || button.disabled) return;
+  if (!button || button.disabled || sendingOrder) return;
   const {action, id, index} = button.dataset;
   const item = byId.get(id);
   switch (action) {
@@ -305,6 +400,12 @@ document.addEventListener('click', async event => {
     case 'detail-more': quantity = Math.min(maxQuantity, quantity + 1); showDetail(detail, true); break;
     case 'add': add(item, 1); break;
     case 'detail-add': add(item, quantity); showCart(); break;
+    case 'buy-now':
+      if (item?.available) showOrder([[id, mode === 'detail' ? quantity : 1]]);
+      break;
+    case 'order-bag':
+      if (Object.keys(bag).length) showOrder(Object.entries(bag), true);
+      break;
     case 'cart': showCart(); break;
     case 'checkout': showCart(true); break;
     case 'cart-less': setQuantity(item, bag[id] - 1); showCart(false, true); break;
